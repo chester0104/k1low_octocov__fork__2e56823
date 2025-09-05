@@ -388,8 +388,7 @@ func (g *Gh) FetchStepExecutionTimeByTime(ctx context.Context, owner, repo strin
 			if s.StartedAt == nil || s.CompletedAt == nil {
 				continue
 			}
-			// Truncate less than a second
-			if s.GetStartedAt().Time.Unix() < t.Unix() && t.Unix() <= s.GetCompletedAt().Time.Unix() {
+			if !s.GetStartedAt().Time.After(t) && !t.After(s.GetCompletedAt().Time) {
 				log.Print("detect step")
 				return s.GetCompletedAt().Time.Sub(s.GetStartedAt().Time), nil
 			}
@@ -418,8 +417,7 @@ func (g *Gh) FetchStepByTime(ctx context.Context, owner, repo string, jobID int6
 			if s.StartedAt == nil || s.CompletedAt == nil {
 				continue
 			}
-			// Truncate less than a second
-			if s.GetStartedAt().Time.Unix() < t.Unix() && t.Unix() <= s.GetCompletedAt().Time.Unix() {
+			if !s.GetStartedAt().Time.After(t) && !t.After(s.GetCompletedAt().Time) {
 				log.Print("detect step")
 				return Step{
 					Name:        s.GetName(),
